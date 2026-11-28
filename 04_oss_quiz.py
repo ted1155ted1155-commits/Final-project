@@ -4,6 +4,8 @@ import json
 import streamlit as st
 from google import genai
 from google.genai import types
+from quiz_statistics import save_quiz_record, show_statistics
+from wrong_note import save_wrong_question, show_wrong_note
 
 MODEL = "gemini-3.5-flash-lite"
 
@@ -195,8 +197,11 @@ if quiz is not None and st.session_state.quiz_topic == topic:
             st.session_state.show_answer = True
             st.session_state.answered = True
             st.session_state.graded_choice = choice
+            save_quiz_record(topic, difficulty, quiz, choice)
             if choice == quiz["correct_index"]:
                 st.session_state.score += 1
+            else:
+                save_wrong_question(quiz, choice)
 
     # Python으로 자동 채점
     if st.session_state.show_answer:
@@ -221,10 +226,7 @@ if quiz is not None and st.session_state.quiz_topic == topic:
                 if generate_quiz(st.session_state.current_question + 1):
                     st.rerun()
         else:
-            st.success(
-                f"퀴즈 완료! 최종 점수: {st.session_state.score} / "
-                f"{st.session_state.quiz_count}"
-            )
+            show_statistics(st.session_state.quiz_count, st.session_state.score)
             if st.button("다시 시작", type="primary"):
                 st.session_state.quiz = None
                 st.session_state.quiz_topic = None
@@ -235,6 +237,7 @@ if quiz is not None and st.session_state.quiz_topic == topic:
                 st.session_state.show_answer = False
                 st.session_state.answered = False
                 st.session_state.graded_choice = None
+                st.session_state.quiz_history = []
                 st.rerun()
 
 elif quiz is None:
@@ -242,3 +245,6 @@ elif quiz is None:
 
 else:
     st.info("변경한 주제의 새 문제를 생성해 주세요.")
+
+st.divider()
+show_wrong_note()
