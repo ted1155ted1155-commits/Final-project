@@ -40,7 +40,7 @@ def show_wrong_note():
     for i, note in enumerate(notes, start=1):
         with st.expander(f"{i}. {note['question']}"):
             st.write("문제:", note["question"])
-            st.error("내가 선택한 답: " + note["selected_answer"])
+            st.error("최초에 선택한 오답: " + note["selected_answer"])
 
             # 오답 다시 풀기
             retry = st.radio(
@@ -55,10 +55,12 @@ def show_wrong_note():
                 if retry is None:
                     st.warning("답을 선택해주세요.")
                 elif retry == note["correct_index"]:
-                    st.success("정답입니다!")
+                    st.success("정답입니다! 복습 완료")
                 else:
                     st.error("틀렸습니다. 다시 도전하세요.")
 
                 if retry is not None:
+                    st.write("재도전 답:", note["options"][retry])
                     st.write("정답:", note["correct_answer"])
                     st.write("해설:", note["explanation"])
+
